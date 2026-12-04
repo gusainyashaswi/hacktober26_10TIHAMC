@@ -15,6 +15,7 @@ interface ClaimsListProps {
   claims: Claim[];
   findings: Finding[];
   evidence: Evidence[];
+  model?: string;
   onSelectEvidence: (evidenceId: string) => void;
   onStartVerificationForClaim?: (claimId: string) => void;
 }
@@ -24,6 +25,7 @@ export function ClaimsList({
   findings,
   evidence,
   onSelectEvidence,
+  model = "Qwen3-8B",
   onStartVerificationForClaim,
 }: ClaimsListProps) {
   // Map claim ID to finding
@@ -54,7 +56,7 @@ export function ClaimsList({
           Technical Claims and Findings ({claims.length})
         </h3>
         <p className="section-lead">
-          Claims extracted by local Qwen3-8B and evaluated against pinned repository source.
+          Claims extracted by {model} and evaluated against pinned repository source.
         </p>
       </div>
 

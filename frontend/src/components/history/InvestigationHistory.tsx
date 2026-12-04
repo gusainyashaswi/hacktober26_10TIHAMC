@@ -1,5 +1,5 @@
 import { InvestigationRecord } from '../../types/repository';
-import { getExportUrl } from '../../api/client';
+import { getExportUrl, HOSTED_WORKSPACE } from '../../api/client';
 import {
   IconClock,
   IconDownload,
@@ -26,7 +26,7 @@ export function InvestigationHistory({
       <div className="history-empty card">
         <IconRefresh size={28} className="spin text-muted" />
         <h4 className="empty-title">Loading investigations...</h4>
-        <p className="empty-desc">Querying persisted records from SQLite workspace.</p>
+        <p className="empty-desc">Loading saved investigations.</p>
       </div>
     );
   }
@@ -37,7 +37,7 @@ export function InvestigationHistory({
         <IconClock size={28} className="text-muted" />
         <h4 className="empty-title">No persisted investigations</h4>
         <p className="empty-desc">
-          Analyses run for connected repositories are persisted to backend SQLite storage and will appear here across restarts.
+          Run an investigation to save it to this workspace.
         </p>
       </div>
     );
@@ -49,7 +49,7 @@ export function InvestigationHistory({
         <div>
           <h3 className="section-heading">Investigation History</h3>
           <p className="section-lead">
-            Durable investigations stored in SQLite. Completed reports remain inspectable across browser and server restarts.
+            Reopen a saved investigation to inspect its evidence or export its report.
           </p>
         </div>
         {onRefresh && (
@@ -68,9 +68,7 @@ export function InvestigationHistory({
       <div className="callout callout-info mb-4">
         <IconInfo size={16} className="callout-icon" />
         <div className="callout-content">
-          <strong>Durable SQLite Workspace:</strong> Investigation records and context
-          are stored server-side. Pinned snapshots and JSON/Markdown downloads remain available
-          after server restarts.
+          {HOSTED_WORKSPACE ? "This browser stores your investigation history." : "The local workspace stores your investigation history."}
         </div>
       </div>
 

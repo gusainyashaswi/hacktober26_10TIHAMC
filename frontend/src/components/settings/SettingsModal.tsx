@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { HOSTED_WORKSPACE } from '../../api/client';
 import { ConnectedRepository, HealthResponse } from '../../types/repository';
 import {
   IconAlertCircle,
@@ -218,7 +219,7 @@ export function SettingsModal({
                     </span>
                   ) : (
                     <span className="badge badge-neutral">
-                      Disabled (501)
+                      Local workspace only
                     </span>
                   )}
                 </span>
@@ -226,13 +227,12 @@ export function SettingsModal({
             </div>
 
             <p className="text-muted text-xs mt-2">
-              Note: “Configured” indicates that server settings specify Qwen3-8B. Actual
-              Ollama model responsiveness is evaluated upon submission.
+              Model availability is checked when you submit an investigation.
             </p>
           </section>
 
           {/* Section 3: Development Adapter Mode */}
-          <section className="settings-section">
+          {!HOSTED_WORKSPACE && <section className="settings-section">
             <h3 className="section-heading-sm">Development Adapter</h3>
             <div className="dev-mode-card card">
               <div className="dev-toggle-row">
@@ -252,7 +252,7 @@ export function SettingsModal({
                 </label>
               </div>
             </div>
-          </section>
+          </section>}
         </div>
 
         <div className="modal-footer">

@@ -171,12 +171,12 @@ export function PullRequestDetails({
           <div className="context-item">
             <span className="context-label">
               <IconGitCommit size={13} />
-              <span>Base Comparison Revision</span>
+              <span>Base Branch Tip</span>
             </span>
             <code className="commit-hash" title={pr.base_sha}>
               {pr.base_sha}
             </code>
-            <span className="context-desc">Pre-fix baseline snapshot (resolved by backend)</span>
+            <span className="context-desc">Current base branch tip. Analysis resolves the merge base separately.</span>
           </div>
 
           <div className="context-divider">&rarr;</div>

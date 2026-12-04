@@ -21,7 +21,11 @@ from nobluff.schemas import Claim, Evidence
 MAX_FILES = 2000
 MAX_FILE_SIZE = 512 * 1024
 MAX_TOTAL_SIZE = 16 * 1024 * 1024
-SUFFIXES = {".py", ".md", ".rst", ".txt", ".toml", ".cfg", ".ini", ".json"}
+SUFFIXES = {
+    ".py", ".md", ".rst", ".txt", ".toml", ".cfg", ".ini", ".json",
+    ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".go", ".java", ".rs",
+    ".rb", ".php", ".sql", ".html", ".css", ".yaml", ".yml",
+}
 EXCLUDED = {".git", "node_modules", ".venv", "venv", "__pycache__"}
 
 

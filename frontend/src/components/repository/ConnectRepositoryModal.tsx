@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ConnectedRepository } from '../../types/repository';
-import { connectRepository, ApiError } from '../../api/client';
+import { connectRepository, ApiError, HOSTED_WORKSPACE } from '../../api/client';
 import { devConnectRepository } from '../../api/devAdapter';
 import {
   IconAlertCircle,
@@ -103,7 +103,9 @@ export function ConnectRepositoryModal({
         const msg = err instanceof Error ? err.message : String(err);
         if (msg.includes('Failed to fetch') || msg.includes('NetworkError') || msg.includes('connection refused')) {
           setErrorType('backend_unavailable');
-          setErrorMessage('Backend connection unavailable. Is the NoBluff API server running at http://127.0.0.1:8000?');
+          setErrorMessage(HOSTED_WORKSPACE
+            ? 'NoBluff could not reach its backend. Try again in a moment.'
+            : 'Backend connection unavailable. Is the NoBluff API server running at http://127.0.0.1:8000?');
         } else {
           setErrorType('generic_error');
           setErrorMessage(msg);
@@ -199,9 +201,7 @@ export function ConnectRepositoryModal({
           <div className="callout callout-info">
             <IconShield size={16} className="callout-icon" />
             <div className="callout-content">
-              <strong>Public GitHub repositories only:</strong> Open PRs will be
-              indexed through the NoBluff backend SQLite workspace. Private repositories
-              and credentials are not supported.
+              <strong>Public GitHub repositories only:</strong> Connect a repository to browse its open pull requests from GitHub.
             </div>
           </div>
 

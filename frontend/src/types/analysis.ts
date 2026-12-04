@@ -112,6 +112,7 @@ export interface AnalysisReport {
   approved_tests: ApprovedTest[];
   comparisons: ComparisonResult[];
   errors: string[];
+  warnings?: string[];
 }
 
 export interface VerificationPlan {
@@ -123,6 +124,7 @@ export interface VerificationPlan {
 
 export interface AcceptedAnalysis {
   id: string;
+  report?: AnalysisReport;
   context?: Record<string, unknown>;
 }
 

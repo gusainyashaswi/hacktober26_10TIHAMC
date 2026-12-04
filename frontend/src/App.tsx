@@ -21,6 +21,7 @@ import {
   fetchPullRequests,
   fetchRepositories,
   getExportUrl,
+  HOSTED_WORKSPACE,
   submitAnalysis,
   submitComparison,
   submitPRAnalysis,
@@ -63,6 +64,9 @@ export default function App() {
 
   // Pull Requests State
   const [pullRequests, setPullRequests] = useState<PullSummary[]>([]);
+  const [prPage, setPrPage] = useState(1);
+  const [hasMorePRs, setHasMorePRs] = useState(false);
+  const pullListRequest = useRef(0);
   const [selectedPR, setSelectedPR] = useState<PullDetail | null>(null);
   const [prLoading, setPrLoading] = useState(false);
   const [prError, setPrError] = useState<string | null>(null);
@@ -92,7 +96,7 @@ export default function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthLoading, setHealthLoading] = useState(false);
   const [isDevMode, setIsDevMode] = useState<boolean>(() =>
-    isDevAdapterEnabled(),
+    !HOSTED_WORKSPACE && isDevAdapterEnabled(),
   );
 
   // Selected Repository Object
@@ -134,12 +138,16 @@ export default function App() {
   }, [checkHealth, loadRepositories]);
 
   // Load PRs when repository changes
-  const loadPullRequests = useCallback(async (repo: ConnectedRepository) => {
+  const loadPullRequests = useCallback(async (repo: ConnectedRepository, page = 1) => {
+    const requestId = ++pullListRequest.current;
     setPrLoading(true);
     setPrError(null);
     try {
-      const res = await fetchPullRequests(repo.id, 1);
+      const res = await fetchPullRequests(repo.id, page);
       const history = await fetchInvestigations(repo.id).catch(() => []);
+      if (requestId !== pullListRequest.current) return;
+      setPrPage(res.page);
+      setHasMorePRs(res.has_more);
       setPullRequests(res.items.map((pr) => {
         const latest = history.find((item) => item.context.pr_number === pr.number);
         return {
@@ -149,11 +157,11 @@ export default function App() {
           is_outdated: Boolean(latest && latest.context.head_sha !== pr.head_sha),
         };
       }));
-      setLastRefreshed(new Date());
+      setLastRefreshed(new Date(res.refreshed_at));
     } catch (err: unknown) {
-      setPrError(err instanceof Error ? err.message : String(err));
+      if (requestId === pullListRequest.current) setPrError(err instanceof Error ? err.message : String(err));
     } finally {
-      setPrLoading(false);
+      if (requestId === pullListRequest.current) setPrLoading(false);
     }
   }, []);
 
@@ -161,6 +169,7 @@ export default function App() {
     if (selectedRepository) {
       loadPullRequests(selectedRepository);
     } else {
+      ++pullListRequest.current;
       setPullRequests([]);
     }
   }, [selectedRepository, loadPullRequests]);
@@ -255,9 +264,9 @@ export default function App() {
         errors: [],
       };
 
-      setCurrentAnalysis(initialReport);
+      setCurrentAnalysis(accepted.report ?? initialReport);
       setCurrentView('investigation');
-      startPolling(accepted.id);
+      if (!accepted.report) startPolling(accepted.id);
     } catch (err: unknown) {
       alert(err instanceof Error ? err.message : String(err));
     } finally {
@@ -288,9 +297,9 @@ export default function App() {
         errors: [],
       };
 
-      setCurrentAnalysis(initialReport);
+      setCurrentAnalysis(accepted.report ?? initialReport);
       setCurrentView('investigation');
-      startPolling(accepted.id);
+      if (!accepted.report) startPolling(accepted.id);
     } catch (err: unknown) {
       alert(err instanceof Error ? err.message : String(err));
     } finally {
@@ -388,7 +397,7 @@ export default function App() {
   };
 
   const handleToggleDevMode = (enabled: boolean) => {
-    setIsDevMode(enabled);
+    setIsDevMode(enabled && !HOSTED_WORKSPACE);
     setDevAdapterEnabled(enabled);
   };
 
@@ -423,7 +432,10 @@ export default function App() {
             isLoading={prLoading}
             error={prError}
             lastRefreshed={lastRefreshed}
-            onRefresh={() => loadPullRequests(selectedRepository)}
+            currentPage={prPage}
+            hasMore={hasMorePRs}
+            onPageChange={(page) => loadPullRequests(selectedRepository, page)}
+            onRefresh={() => loadPullRequests(selectedRepository, prPage)}
             onSelectPR={handleSelectPR}
             onSwitchRepository={() => setConnectModalOpen(true)}
             isDevMode={isDevMode}
@@ -513,12 +525,17 @@ export default function App() {
               />
             )}
 
+            {currentAnalysis.warnings?.map((warning) => (
+              <p key={warning} className="callout callout-warning">{warning}</p>
+            ))}
+
             {/* Claims and Findings */}
             <ClaimsList
               claims={currentAnalysis.claims}
               findings={currentAnalysis.findings}
               evidence={currentAnalysis.evidence}
               onSelectEvidence={handleOpenEvidence}
+              model={currentAnalysis.model}
             />
 
             {/* Same-Test Before & After Comparison */}
@@ -540,7 +557,7 @@ export default function App() {
             )}
 
             {/* Reproduction Test Approval Form */}
-            {currentAnalysis.claims.length > 0 && (
+            {!HOSTED_WORKSPACE && currentAnalysis.claims.length > 0 && (
               <ReproductionForm
                 claims={currentAnalysis.claims}
                 hasComparisonRevision={Boolean(currentAnalysis.comparison_revision)}
@@ -566,18 +583,24 @@ export default function App() {
               )
             : null
         }
-        repositoryUrl={selectedRepository?.url}
+        repositoryUrl={
+          selectedEvidence?.revision === currentAnalysis?.source_revision
+            ? currentAnalysis?.source_repository || currentAnalysis?.repository
+            : currentAnalysis?.repository
+        }
         onClose={() => setDrawerOpen(false)}
       />
 
       {/* Screen 1: Connect Repository Modal */}
-      <ConnectRepositoryModal
-        isOpen={connectModalOpen || isInitialSetup}
-        isInitialSetup={isInitialSetup}
-        isDevMode={isDevMode}
-        onClose={() => setConnectModalOpen(false)}
-        onConnected={handleConnectedNewRepo}
-      />
+      {(connectModalOpen || isInitialSetup) && (
+        <ConnectRepositoryModal
+          isOpen
+          isInitialSetup={isInitialSetup}
+          isDevMode={isDevMode}
+          onClose={() => setConnectModalOpen(false)}
+          onConnected={handleConnectedNewRepo}
+        />
+      )}
 
       {/* Settings & Status Modal */}
       <SettingsModal

@@ -106,8 +106,8 @@ describe('NoBluff Connect-Once and PR Workflow', () => {
     // Inspect PR Details workspace
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: /Fix request argument parsing/i })).toBeInTheDocument();
-      expect(screen.getByText(/Base Comparison Revision/i)).toBeInTheDocument();
-      expect(screen.getByText(/PR Head Revision/i)).toBeInTheDocument();
+      expect(screen.getByText(/^Base Branch Tip$/i)).toBeInTheDocument();
+      expect(screen.getByText(/^PR Head Revision$/i)).toBeInTheDocument();
       expect(screen.getByText('d5c21f0a82e75e5eb461b203498a964e52b2ef81')).toBeInTheDocument();
       expect(screen.getByText('f849a64e1c28c89b2751f7253507d62058fa72da')).toBeInTheDocument();
     });
